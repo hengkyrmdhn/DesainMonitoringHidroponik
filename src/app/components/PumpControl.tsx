@@ -1,5 +1,5 @@
-import { Card } from './ui/card';
-import { Button } from './ui/button';
+import { Zap } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
 interface PumpControlProps {
   title: string;
@@ -9,42 +9,82 @@ interface PumpControlProps {
 }
 
 export function PumpControl({ title, buttonLabels, activeButtons, onToggle }: PumpControlProps) {
+  const { theme } = useTheme();
+  const anyActive = activeButtons.some(Boolean);
+
   return (
-    <div className="relative">
-      {/* 3D Shadow Layers */}
-      <div className="absolute inset-0 bg-gray-900 rounded-xl transform translate-x-1 translate-y-1"></div>
-      <div className="absolute inset-0 bg-gray-700 rounded-xl transform translate-x-0.5 translate-y-0.5"></div>
-      
-      <Card className="relative p-5 bg-white border-2 border-gray-900 rounded-xl shadow-xl">
-        <div className="flex items-center gap-2 mb-4">
-          <div className="w-2 h-2 bg-black rounded-full animate-pulse"></div>
-          <h3 className="text-sm text-black font-bold uppercase tracking-wide font-mono">{title}</h3>
+    <div
+      className="rounded-2xl p-4 transition-all duration-300"
+      style={{
+        background: theme.cardBg,
+        border: anyActive ? '1px solid rgba(16,185,129,0.5)' : `1px solid ${theme.cardBorder}`,
+        boxShadow: anyActive
+          ? '0 4px 24px rgba(16,185,129,0.18), inset 0 1px 0 rgba(16,185,129,0.1)'
+          : theme.cardShadow,
+      }}
+    >
+      {/* Header */}
+      <div className="flex items-center gap-2 mb-4">
+        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: theme.btnBg }}>
+          <Zap style={{ color: anyActive ? '#10b981' : theme.textDim, width: 14, height: 14 }} />
         </div>
-        <div className="flex gap-3">
-          {buttonLabels.map((label, index) => (
-            <button
-              key={index}
-              onClick={() => onToggle(index)}
-              className={`relative flex-1 h-20 text-3xl font-bold transition-all rounded-lg border-2 font-mono ${
-                activeButtons[index]
-                  ? 'bg-black text-green-400 border-gray-900 shadow-lg shadow-green-400/20'
-                  : 'bg-gray-100 text-gray-400 border-gray-300 hover:border-gray-400'
-              }`}
-              style={{
-                fontFamily: "'Orbitron', monospace",
-                textShadow: activeButtons[index] 
-                  ? '0 0 10px rgba(34, 197, 94, 0.5)' 
-                  : 'none'
-              }}
-            >
-              {label}
-              {activeButtons[index] && (
-                <div className="absolute top-2 right-2 w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-              )}
-            </button>
-          ))}
-        </div>
-      </Card>
+        <h3
+          className="text-xs font-bold uppercase tracking-wider"
+          style={{ color: anyActive ? theme.textSecondary : theme.textMuted, fontFamily: "'Rajdhani', sans-serif", letterSpacing: '0.12em' }}
+        >
+          {title}
+        </h3>
+        {anyActive && (
+          <div
+            className="ml-auto px-2 py-0.5 rounded-full"
+            style={{
+              background: theme.btnBg,
+              color: '#10b981',
+              fontFamily: "'Orbitron', monospace",
+              fontSize: '9px',
+              letterSpacing: '0.1em',
+              border: `1px solid ${theme.cardBorder}`,
+            }}
+          >
+            ON
+          </div>
+        )}
+      </div>
+
+      {/* Buttons */}
+      <div className="flex gap-3">
+        {buttonLabels.map((label, index) => (
+          <button
+            key={index}
+            onClick={() => onToggle(index)}
+            className="relative flex-1 h-16 font-bold transition-all duration-200 rounded-xl"
+            style={{
+              fontFamily: "'Orbitron', monospace",
+              fontSize: '1.4rem',
+              background: activeButtons[index]
+                ? 'linear-gradient(135deg, #065f46, #10b981)'
+                : theme.btnBg,
+              border: activeButtons[index]
+                ? '1px solid rgba(16,185,129,0.6)'
+                : `1px solid ${theme.btnBorder}`,
+              color: activeButtons[index] ? '#ffffff' : theme.btnColor,
+              boxShadow: activeButtons[index]
+                ? '0 0 20px rgba(16,185,129,0.35), inset 0 1px 0 rgba(255,255,255,0.15)'
+                : 'none',
+              transform: activeButtons[index] ? 'scale(1.03)' : 'scale(1)',
+              cursor: 'pointer',
+            }}
+          >
+            {label}
+            {activeButtons[index] && (
+              <span
+                className="absolute top-2 right-2 w-2 h-2 rounded-full"
+                style={{ background: '#6ee7b7', boxShadow: '0 0 8px #6ee7b7' }}
+              />
+            )}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

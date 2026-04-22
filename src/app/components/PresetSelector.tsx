@@ -1,8 +1,6 @@
-import { useState } from 'react';
-import { Card } from './ui/card';
-import { Button } from './ui/button';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Sprout } from 'lucide-react';
 import { Preset } from '../types/hydroponic';
+import { useTheme } from '../context/ThemeContext';
 
 interface PresetSelectorProps {
   presets: Preset[];
@@ -11,69 +9,87 @@ interface PresetSelectorProps {
 }
 
 export function PresetSelector({ presets, selectedPreset, onPresetChange }: PresetSelectorProps) {
+  const { theme } = useTheme();
   const currentIndex = presets.findIndex((p) => p.id === selectedPreset.id);
 
-  const handlePrevious = () => {
-    const newIndex = (currentIndex - 1 + presets.length) % presets.length;
-    onPresetChange(presets[newIndex]);
-  };
+  const handlePrevious = () => onPresetChange(presets[(currentIndex - 1 + presets.length) % presets.length]);
+  const handleNext     = () => onPresetChange(presets[(currentIndex + 1) % presets.length]);
 
-  const handleNext = () => {
-    const newIndex = (currentIndex + 1) % presets.length;
-    onPresetChange(presets[newIndex]);
-  };
+  const navBtn = (onClick: () => void, children: React.ReactNode) => (
+    <button
+      onClick={onClick}
+      className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200"
+      style={{ background: theme.btnBg, border: `1px solid ${theme.btnBorder}`, color: theme.btnColor, cursor: 'pointer' }}
+      onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = theme.btnHoverBg; }}
+      onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = theme.btnBg; }}
+    >
+      {children}
+    </button>
+  );
 
   return (
-    <div className="relative">
-      {/* 3D Shadow Layers */}
-      <div className="absolute inset-0 bg-gray-900 rounded-xl transform translate-x-1 translate-y-1"></div>
-      <div className="absolute inset-0 bg-gray-700 rounded-xl transform translate-x-0.5 translate-y-0.5"></div>
-      
-      <Card className="relative p-5 bg-white border-2 border-gray-900 rounded-xl shadow-xl">
-        <div className="flex items-center gap-2 mb-4">
-          <div className="w-2 h-2 bg-black rounded-full animate-pulse"></div>
-          <h3 className="text-sm text-black font-bold uppercase tracking-wide font-mono">Presets</h3>
+    <div
+      className="rounded-2xl p-4 transition-all duration-300"
+      style={{ background: theme.cardBg, border: `1px solid ${theme.cardBorder}`, boxShadow: theme.cardShadow }}
+    >
+      {/* Header */}
+      <div className="flex items-center gap-2 mb-4">
+        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: theme.btnBg }}>
+          <Sprout className="leaf-icon" style={{ color: theme.textPrimary, width: 14, height: 14 }} />
         </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={handlePrevious}
-            className="w-10 h-10 bg-black text-white rounded-lg flex items-center justify-center hover:bg-gray-800 transition-colors"
+        <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: theme.textSecondary, fontFamily: "'Rajdhani', sans-serif", letterSpacing: '0.12em' }}>
+          Presets
+        </h3>
+        <span className="ml-auto text-xs" style={{ color: theme.textDim, fontFamily: "'Rajdhani', sans-serif" }}>
+          {currentIndex + 1} / {presets.length}
+        </span>
+      </div>
+
+      {/* Selector */}
+      <div className="flex items-center gap-3">
+        {navBtn(handlePrevious, <ChevronLeft className="w-5 h-5" />)}
+
+        <div
+          className="flex-1 rounded-xl p-3 relative overflow-hidden"
+          style={{ background: theme.displayBg, border: `1px solid ${theme.displayBorder}` }}
+        >
+          <p
+            className="relative text-center font-bold mb-2"
+            style={{ fontFamily: "'Orbitron', monospace", color: theme.textPrimary, textShadow: `0 0 12px ${theme.textPrimary}80`, fontSize: '0.8rem', letterSpacing: '0.08em' }}
           >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <div className="flex-1 bg-black rounded-lg p-4 border-2 border-gray-900">
-            <p className="text-center font-bold text-green-400 mb-2" style={{
-              fontFamily: "'Orbitron', monospace",
-              textShadow: '0 0 10px rgba(34, 197, 94, 0.5)'
-            }}>
-              {selectedPreset.name.toUpperCase()}
-            </p>
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="text-center">
-                <p className="text-gray-400 font-mono">pH</p>
-                <p className="text-green-400 font-bold font-mono">
-                  {selectedPreset.phMin} - {selectedPreset.phMax}
-                </p>
+            {selectedPreset.name.toUpperCase()}
+          </p>
+          <div className="relative grid grid-cols-2 gap-2 text-xs">
+            {[
+              { label: 'pH',  val: `${selectedPreset.phMin} – ${selectedPreset.phMax}` },
+              { label: 'TDS', val: `${selectedPreset.tdsMin} – ${selectedPreset.tdsMax}` },
+            ].map(({ label, val }) => (
+              <div
+                key={label}
+                className="text-center rounded-lg py-1.5"
+                style={{ background: theme.btnBg, border: `1px solid ${theme.btnBorder}` }}
+              >
+                <p className="text-xs mb-0.5" style={{ color: theme.textDim, fontFamily: "'Rajdhani', sans-serif", letterSpacing: '0.08em' }}>{label}</p>
+                <p className="font-bold" style={{ color: theme.textPrimary, fontFamily: "'Orbitron', monospace", fontSize: '0.65rem' }}>{val}</p>
               </div>
-              <div className="text-center">
-                <p className="text-gray-400 font-mono">TDS</p>
-                <p className="text-green-400 font-bold font-mono">
-                  {selectedPreset.tdsMin} - {selectedPreset.tdsMax}
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
-          <button
-            onClick={handleNext}
-            className="w-10 h-10 bg-black text-white rounded-lg flex items-center justify-center hover:bg-gray-800 transition-colors"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-          <button className="px-6 py-2.5 bg-black text-white rounded-lg border-2 border-gray-900 font-bold font-mono hover:bg-gray-800 transition-colors">
-            SET
-          </button>
         </div>
-      </Card>
+
+        {navBtn(handleNext, <ChevronRight className="w-5 h-5" />)}
+
+        <button
+          className="px-5 py-2.5 rounded-xl font-bold transition-all duration-200"
+          style={{
+            fontFamily: "'Orbitron', monospace", fontSize: '0.75rem', letterSpacing: '0.1em',
+            background: 'linear-gradient(135deg, #065f46, #10b981)',
+            color: '#ffffff', border: '1px solid rgba(16,185,129,0.5)',
+            boxShadow: '0 0 16px rgba(16,185,129,0.25)', cursor: 'pointer',
+          }}
+        >
+          SET
+        </button>
+      </div>
     </div>
   );
 }

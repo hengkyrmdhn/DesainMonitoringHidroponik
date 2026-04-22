@@ -13,7 +13,8 @@ export interface SensorData {
 export interface PumpStatus {
   nutritionA: boolean;
   nutritionB: boolean;
-  phPump: boolean;
+  phPumpUp: boolean;
+  phPumpDown: boolean;
 }
 
 export type ControlMode = 'Auto' | 'Manual';
